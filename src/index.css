@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-cream text-ink font-sans antialiased;
+}
+
+h1, h2, h3, h4 {
+  @apply font-serif;
+}
+
+::selection {
+  @apply bg-gold/30 text-ink;
+}
+
+/* arch frame used by ContactForm's decorative image */
+.arch-frame {
+  border-radius: 9999px 9999px 0 0;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0%;
+  }
+  100% {
+    background-position: -200% 0%;
+  }
+}
+
+.text-shimmer {
+  background: linear-gradient(90deg, #ffffff 0%, #c9a065 50%, #ffffff 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+  animation-delay: 1.3s;
+  will-change: background-position;
+  transform: translateZ(0);
+}
