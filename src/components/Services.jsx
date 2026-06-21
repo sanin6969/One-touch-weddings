@@ -27,8 +27,12 @@ const SERVICES = [
 ]
 
 const CARD_STAGGER = 0.2
-const IMAGE_DURATION = 0.9
+const IMAGE_DURATION = 1.1
 const CONTENT_GAP = 0.2
+
+// expo-out: fast start, long graceful settle — the key to "smooth"
+const EASE_SMOOTH = [0.22, 1, 0.36, 1]
+const EASE_CURTAIN = [0.76, 0, 0.24, 1]
 
 const letterVariants = {
   hidden: { opacity: 0, y: 10 },
@@ -61,13 +65,21 @@ const cardVariants = {
   hover: { y: -8, transition: { duration: 0.3 } },
 }
 
-const imageMaskVariants = {
-  hidden: { clipPath: 'inset(0 0 100% 0)' },
+// A solid panel sits over the image, then lifts away to reveal it — a gold
+// edge line travels up with it for a refined "scan" reveal.
+const curtainVariants = {
+  hidden: { y: '0%' },
   visible: (i) => ({
-    clipPath: 'inset(0 0 0% 0)',
-    transition: { duration: IMAGE_DURATION, ease: 'easeOut', delay: i * CARD_STAGGER },
+    y: '-101%',
+    transition: { duration: IMAGE_DURATION, ease: EASE_CURTAIN, delay: i * CARD_STAGGER },
   }),
-  hover: { scale: 1.15, transition: { duration: 0.6, ease: 'easeOut' } },
+}
+
+// Hover-only zoom on the image wrapper. Compounds with the Ken Burns drift below.
+const imageZoomVariants = {
+  hidden: {},
+  visible: {},
+  hover: { scale: 1.08, transition: { duration: 0.7, ease: EASE_SMOOTH } },
 }
 
 const scrimVariants = {
@@ -142,7 +154,7 @@ export default function Services() {
           <motion.span
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once: false, amount: 0.6 }}
             className="block font-sans text-xs font-medium uppercase tracking-[0.35em] text-gold"
           >
             {LABEL_TEXT.split('').map((char, i) => (
@@ -160,7 +172,7 @@ export default function Services() {
           <motion.span
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once: false, amount: 0.6 }}
             variants={underlineVariants}
             style={{ transformOrigin: 'left' }}
             className="mx-auto mt-3 block h-px w-12 bg-gold"
@@ -169,7 +181,7 @@ export default function Services() {
           <motion.h2
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once: false, amount: 0.4 }}
             variants={headingVariants}
             className="mt-5 font-serif text-3xl font-medium uppercase leading-tight text-white sm:text-4xl md:text-5xl"
           >
@@ -186,17 +198,37 @@ export default function Services() {
               initial="hidden"
               whileInView="visible"
               whileHover="hover"
-              viewport={{ once: true }}
+              viewport={{ once: false, amount: 0.3 }}
               className="group relative h-[420px] overflow-hidden rounded-lg bg-white/[0.04] shadow-lg transition-shadow duration-300"
             >
-              <motion.img
-                custom={index}
-                variants={imageMaskVariants}
-                src={service.image}
-                alt={service.title}
+              {/* image wrapper: parallax (scroll) + hover zoom */}
+              <motion.div
+                variants={imageZoomVariants}
                 style={{ y: imageY }}
-                className="absolute inset-0 h-full w-full object-cover"
+                className="absolute inset-0 overflow-hidden"
+              >
+                {/* continuous Ken Burns drift — always gently alive */}
+                <motion.img
+                  src={service.image}
+                  alt={service.title}
+                  animate={{
+                    scale: [1.06, 1.14, 1.06],
+                    x: ['0%', '-1.5%', '0%'],
+                    y: ['0%', '1.5%', '0%'],
+                  }}
+                  transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
+                  className="h-full w-full object-cover"
+                />
+              </motion.div>
+
+              {/* curtain that lifts away to reveal the image, gold edge trailing */}
+              <motion.div
+                custom={index}
+                variants={curtainVariants}
+                aria-hidden="true"
+                className="absolute inset-0 z-[2] border-b-2 border-gold bg-ink"
               />
+
               <motion.div
                 variants={scrimVariants}
                 className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/90 via-black/40 to-transparent"

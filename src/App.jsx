@@ -8,7 +8,7 @@ import Blog from './components/Blog'
 import Testimonial from './components/Testimonial'
 import ContactForm from './components/ContactForm'
 import Footer from './components/Footer'
-
+import Team from './components/Team'
 export default function App() {
   return (
     <div className="overflow-x-clip">
@@ -21,9 +21,11 @@ export default function App() {
         <Gallery />
         <Blog />
         <Testimonial />
+        <Team />
         <ContactForm />
       </main>
       <Footer />
     </div>
   )
 }
+

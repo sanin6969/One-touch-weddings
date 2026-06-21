@@ -153,7 +153,7 @@ export default function Testimonial() {
           <motion.span
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once:false }}
             className="block font-sans text-xs font-medium uppercase tracking-[0.35em] text-gold"
           >
             {LABEL_TEXT.split('').map((char, i) => (
@@ -171,7 +171,7 @@ export default function Testimonial() {
           <motion.span
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once:false }}
             variants={underlineVariants}
             style={{ transformOrigin: 'left' }}
             className="mx-auto mt-3 block h-px w-12 bg-gold"
@@ -180,7 +180,7 @@ export default function Testimonial() {
           <motion.h2
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once:false }}
             variants={headingVariants}
             className="mt-5 font-serif text-3xl font-medium uppercase leading-tight text-white sm:text-4xl md:text-5xl"
           >
@@ -192,7 +192,7 @@ export default function Testimonial() {
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once:false, amount: 0.2 }}
           className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3"
         >
           {TESTIMONIALS.map((item) => (
