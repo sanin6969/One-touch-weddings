@@ -1,17 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
+import { motion } from 'framer-motion'
 
-const SECTION_HEIGHT_VH = 120 // fixed & generous, like Gallery — controls scroll length
 const DESKTOP_BREAKPOINT = 768
-const SCROLL_SPRING = { stiffness: 80, damping: 30, mass: 0.5 }
 const EASE_SMOOTH = [0.22, 1, 0.36, 1]
 
-const EXPANDED_W = 440
-const COLLAPSED_W = 104
+// The expanded card takes this share of the row; the rest split the remainder.
+const EXPANDED_FLEX = 5 // expanded card is 5x a collapsed card's width
 const CARD_H_VH = 68
-const INTRO_W = 360
-const GAP = 20
-const PAD_VW = 0.12
 
 const TEAM = [
   { id: 1, name: 'Aarav Menon', role: 'Founder & Creative Director', bio: 'Aarav built One Touch around a simple belief: every couple deserves a celebration that feels unmistakably theirs.', image: 'https://picsum.photos/seed/team-aarav/600/800', founder: true },
@@ -20,13 +15,11 @@ const TEAM = [
   { id: 4, name: 'Sara Thomas', role: 'Florals & Styling', bio: 'Sara sources rare blooms and styles every surface, from the entrance arch to the last table setting.', image: 'https://picsum.photos/seed/team-sara/600/800' },
   { id: 5, name: 'Karthik Nair', role: 'Guest Experience', bio: 'Karthik choreographs hospitality so every guest feels personally looked after from arrival to farewell.', image: 'https://picsum.photos/seed/team-karthik/600/800' },
   { id: 6, name: 'Divya Raj', role: 'Production Manager', bio: 'Divya runs the on-ground crew, making sure the build matches the vision down to the millimetre.', image: 'https://picsum.photos/seed/team-divya/600/800' },
+  { id: 7, name: 'Ishaan Verma', role: 'Client Relations', bio: 'Ishaan is the first voice you hear and the steady hand throughout — guiding every couple from enquiry to the final farewell.', image: 'https://picsum.photos/seed/team-ishaan/600/800' },
 ]
 
-function estimateDistance(W) {
-  const cardsW = TEAM.reduce((s, m) => s + (m.founder ? EXPANDED_W : COLLAPSED_W), 0)
-  const total = INTRO_W + cardsW + TEAM.length * GAP + PAD_VW * W
-  return Math.max(0, total - W)
-}
+// Card expanded by default (when nothing is hovered).
+const DEFAULT_ID = TEAM[0].id
 
 function useIsDesktop(breakpoint = DESKTOP_BREAKPOINT) {
   const [isDesktop, setIsDesktop] = useState(() => window.innerWidth >= breakpoint)
@@ -40,105 +33,85 @@ function useIsDesktop(breakpoint = DESKTOP_BREAKPOINT) {
 }
 
 function TeamCard({ member, expanded, onHoverStart, onHoverEnd }) {
+  // We animate flex-grow only (single numeric value -> smooth & reliable).
+  // All cards share the row; expanded gets EXPANDED_FLEX, others get 1.
   return (
     <motion.div
       onMouseEnter={onHoverStart}
       onMouseLeave={onHoverEnd}
       initial={false}
-      animate={{ width: expanded ? EXPANDED_W : COLLAPSED_W }}
-      transition={{ duration: 0.6, ease: EASE_SMOOTH }}
-      style={{ height: `${CARD_H_VH}vh` }}
-      className="group relative shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-ink shadow-2xl shadow-black/30"
+      animate={{ flexGrow: expanded ? EXPANDED_FLEX : 1 }}
+      transition={{ duration: 0.7, ease: EASE_SMOOTH }}
+      style={{ height: `${CARD_H_VH}vh`, flexBasis: 0, minWidth: 0 }}
+      className="group relative cursor-pointer overflow-hidden rounded-2xl bg-ink shadow-2xl shadow-black/30"
     >
       <img src={member.image} alt={member.name} className="absolute inset-0 h-full w-full object-cover" />
       <motion.div
         animate={{ opacity: expanded ? 1 : 0.55 }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: 0.6, ease: EASE_SMOOTH }}
         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"
       />
       {member.founder && (
-        <span className="absolute left-4 top-4 z-10 rounded-full bg-gold-dark/90 px-3 py-1 font-sans text-[10px] font-medium uppercase tracking-[0.2em] text-white">
+        <motion.span
+          animate={{ opacity: expanded ? 1 : 0 }}
+          transition={{ duration: 0.4, ease: EASE_SMOOTH }}
+          className="absolute left-4 top-4 z-10 whitespace-nowrap rounded-full bg-gold-dark/90 px-3 py-1 font-sans text-[10px] font-medium uppercase tracking-[0.2em] text-white"
+        >
           Co-Founder
-        </span>
+        </motion.span>
       )}
       <motion.span
         animate={{ opacity: expanded ? 0 : 1 }}
-        transition={{ duration: 0.3 }}
+        transition={{ duration: 0.4, ease: EASE_SMOOTH }}
         className="absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap font-sans text-xs font-medium uppercase tracking-[0.25em] text-white/90 [writing-mode:vertical-rl] rotate-180"
       >
         {member.name}
       </motion.span>
       <motion.div
         animate={{ opacity: expanded ? 1 : 0, y: expanded ? 0 : 16 }}
-        transition={{ duration: 0.5, ease: EASE_SMOOTH, delay: expanded ? 0.15 : 0 }}
-        style={{ width: EXPANDED_W }}
+        transition={{ duration: 0.6, ease: EASE_SMOOTH, delay: expanded ? 0.2 : 0 }}
         className="absolute inset-x-0 bottom-0 z-10 p-7"
       >
         <div className="mb-3 h-px w-10 bg-gold" />
-        <h3 className="font-serif text-2xl font-medium text-white">{member.name}</h3>
-        <p className="mt-1 font-sans text-xs font-medium uppercase tracking-[0.2em] text-gold">{member.role}</p>
-        <p className="mt-3 max-w-sm font-sans text-sm font-light leading-relaxed text-white/75">{member.bio}</p>
+        <h3 className="whitespace-nowrap font-serif text-2xl font-medium text-white">{member.name}</h3>
+        <p className="mt-1 whitespace-nowrap font-sans text-xs font-medium uppercase tracking-[0.2em] text-gold">{member.role}</p>
+        <p className="mt-3 font-sans text-sm font-light leading-relaxed text-white/75">{member.bio}</p>
       </motion.div>
     </motion.div>
   )
 }
 
-function PinnedTeam() {
-  const containerRef = useRef(null)
-  const trackRef = useRef(null)
+function DesktopTeam() {
   const [hoveredId, setHoveredId] = useState(null)
-  const [distance, setDistance] = useState(() => estimateDistance(window.innerWidth))
-
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end end'],
-  })
-  const smoothProgress = useSpring(scrollYProgress, SCROLL_SPRING)
-  const x = useTransform(smoothProgress, [0, 1], [0, -distance])
-
-  // Measure real overflow so the row travels exactly to flush (resting layout).
-  useEffect(() => {
-    const measure = () => {
-      if (!trackRef.current) return
-      const real = trackRef.current.scrollWidth - window.innerWidth
-      setDistance(Math.max(0, real + 24))
-    }
-    const id = requestAnimationFrame(measure)
-    window.addEventListener('resize', measure)
-    return () => {
-      cancelAnimationFrame(id)
-      window.removeEventListener('resize', measure)
-    }
-  }, [])
+  // Exactly one expanded: the hovered card, or the default when nothing hovered.
+  const activeId = hoveredId ?? DEFAULT_ID
 
   return (
-    <section
-      id="team"
-      ref={containerRef}
-      className="relative bg-cream"
-      style={{ height: `${SECTION_HEIGHT_VH}vh` }}
-    >
-      <div className="sticky top-0 flex h-screen items-center overflow-hidden">
-        <motion.div ref={trackRef} style={{ x }} className="flex items-center gap-5 pl-[6vw] pr-[6vw]">
-          <div className="flex shrink-0 flex-col justify-center pr-10" style={{ width: INTRO_W }}>
-            <span className="font-sans text-xs font-medium uppercase tracking-[0.35em] text-gold-dark">Our People</span>
-            <h2 className="mt-4 font-serif text-3xl font-medium uppercase leading-tight text-ink sm:text-4xl lg:text-5xl">
-              Meet The Team Behind Every Celebration
-            </h2>
-            <p className="mt-4 max-w-xs font-sans text-sm font-light leading-relaxed text-ink/60">
-              These are the people who turn your vision into an unforgettable day. Hover a face to know them.
-            </p>
-          </div>
+    <section id="team" className="relative bg-cream py-20 lg:py-28">
+      <div className="mx-auto flex max-w-[1600px] items-center gap-10 px-6 lg:px-12">
+        {/* fixed text column on the left */}
+        <div className="w-[300px] shrink-0">
+          <span className="font-sans text-xs font-medium uppercase tracking-[0.35em] text-gold-dark">Our People</span>
+          <h2 className="mt-4 font-serif text-3xl font-medium uppercase leading-tight text-ink sm:text-4xl lg:text-5xl">
+            Meet The Team Behind Every Celebration
+          </h2>
+          <p className="mt-4 font-sans text-sm font-light leading-relaxed text-ink/60">
+            These are the people who turn your vision into an unforgettable day. Hover a face to know them.
+          </p>
+        </div>
+
+        {/* card row fills ALL remaining space on the right */}
+        <div className="flex min-w-0 flex-1 items-stretch gap-3">
           {TEAM.map((member) => (
             <TeamCard
               key={member.id}
               member={member}
-              expanded={member.founder || hoveredId === member.id}
+              expanded={member.id === activeId}
               onHoverStart={() => setHoveredId(member.id)}
               onHoverEnd={() => setHoveredId(null)}
             />
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   )
@@ -181,5 +154,5 @@ function MobileTeam() {
 
 export default function Team() {
   const isDesktop = useIsDesktop()
-  return isDesktop ? <PinnedTeam /> : <MobileTeam />
+  return isDesktop ? <DesktopTeam /> : <MobileTeam />
 }

@@ -1,6 +1,5 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import FloatingDecorations from './FloatingDecorations'
 
 const NBSP = String.fromCharCode(160)
 const LABEL_TEXT = 'Our Signature Services'
@@ -26,13 +25,10 @@ const SERVICES = [
   },
 ]
 
-const CARD_STAGGER = 0.2
-const IMAGE_DURATION = 1.1
-const CONTENT_GAP = 0.2
+const CARD_STAGGER = 0.15
 
 // expo-out: fast start, long graceful settle — the key to "smooth"
 const EASE_SMOOTH = [0.22, 1, 0.36, 1]
-const EASE_CURTAIN = [0.76, 0, 0.24, 1]
 
 const letterVariants = {
   hidden: { opacity: 0, y: 10 },
@@ -51,35 +47,32 @@ const underlineVariants = {
   },
 }
 
+// Simple fade + slight blur lift — reliable, never gets stuck invisible.
 const headingVariants = {
-  hidden: { clipPath: 'inset(0 100% 0 0)' },
+  hidden: { opacity: 0, y: 16, filter: 'blur(8px)' },
   visible: {
-    clipPath: 'inset(0 0% 0 0)',
-    transition: { duration: 1, ease: [0.77, 0, 0.18, 1] },
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: { duration: 0.9, ease: EASE_SMOOTH },
   },
 }
 
 const cardVariants = {
-  hidden: {},
-  visible: {},
-  hover: { y: -8, transition: { duration: 0.3 } },
-}
-
-// A solid panel sits over the image, then lifts away to reveal it — a gold
-// edge line travels up with it for a refined "scan" reveal.
-const curtainVariants = {
-  hidden: { y: '0%' },
+  hidden: { opacity: 0, filter: 'blur(20px)' },
   visible: (i) => ({
-    y: '-101%',
-    transition: { duration: IMAGE_DURATION, ease: EASE_CURTAIN, delay: i * CARD_STAGGER },
+    opacity: 1,
+    filter: 'blur(0px)',
+    transition: { duration: 0.8, ease: EASE_SMOOTH, delay: i * CARD_STAGGER },
   }),
+  hover: { y: -8, transition: { duration: 0.3 } },
 }
 
 // Hover-only zoom on the image wrapper. Compounds with the Ken Burns drift below.
 const imageZoomVariants = {
   hidden: {},
   visible: {},
-  hover: { scale: 1.08, transition: { duration: 0.7, ease: EASE_SMOOTH } },
+  hover: { scale: 1.1, transition: { duration: 0.6, ease: EASE_SMOOTH } },
 }
 
 const scrimVariants = {
@@ -92,7 +85,7 @@ const contentContainerVariants = {
   hidden: {},
   visible: (i) => ({
     transition: {
-      delayChildren: i * CARD_STAGGER + IMAGE_DURATION + CONTENT_GAP,
+      delayChildren: i * CARD_STAGGER + 0.3,
       staggerChildren: 0.1,
     },
   }),
@@ -138,9 +131,14 @@ export default function Services() {
     <section
       id="services"
       ref={sectionRef}
-      className="relative overflow-hidden bg-ink py-20 md:py-28"
+      className="relative overflow-hidden bg-ink py-16 md:py-24"
     >
-      <FloatingDecorations />
+      {/* Display font for the heading — matches the elegant serif in the reference.
+          Remove this block if you'd rather use your own font-serif token. */}
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap');
+        .services-display { font-family: 'Cormorant Garamond', serif; }
+      `}</style>
 
       <motion.div
         aria-hidden="true"
@@ -150,12 +148,12 @@ export default function Services() {
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12">
-        <div className="mx-auto max-w-2xl text-center">
+        <div className="mx-auto max-w-4xl text-center">
           <motion.span
             initial="hidden"
             whileInView="visible"
             viewport={{ once: false, amount: 0.6 }}
-            className="block font-sans text-xs font-medium uppercase tracking-[0.35em] text-gold"
+            className="block font-sans text-sm font-semibold uppercase tracking-[0.35em] text-gold"
           >
             {LABEL_TEXT.split('').map((char, i) => (
               <motion.span
@@ -174,22 +172,23 @@ export default function Services() {
             whileInView="visible"
             viewport={{ once: false, amount: 0.6 }}
             variants={underlineVariants}
-            style={{ transformOrigin: 'left' }}
+            style={{ transformOrigin: 'center' }}
             className="mx-auto mt-3 block h-px w-12 bg-gold"
           />
 
           <motion.h2
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: false, amount: 0.4 }}
+            viewport={{ once: false, amount: 0.3 }}
             variants={headingVariants}
-            className="mt-5 font-serif text-3xl font-medium uppercase leading-tight text-white sm:text-4xl md:text-5xl"
+            style={{ color: '#f1e5d3' }}
+            className="services-display mt-5 text-2xl font-semibold uppercase leading-tight tracking-wide sm:text-3xl md:text-4xl"
           >
             Where Creativity Meets Perfection — Bringing Your Dream Event to Life
           </motion.h2>
         </div>
 
-        <div className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-3">
+        <div className="mt-12 grid w-full grid-cols-1 gap-10 md:grid-cols-3">
           {SERVICES.map((service, index) => (
             <motion.div
               key={service.title}
@@ -199,7 +198,7 @@ export default function Services() {
               whileInView="visible"
               whileHover="hover"
               viewport={{ once: false, amount: 0.3 }}
-              className="group relative h-[420px] overflow-hidden rounded-lg bg-white/[0.04] shadow-lg transition-shadow duration-300"
+              className="group relative h-[560px] min-w-0 overflow-hidden rounded-lg bg-white/[0.04] shadow-lg transition-shadow duration-300"
             >
               {/* image wrapper: parallax (scroll) + hover zoom */}
               <motion.div
@@ -220,14 +219,6 @@ export default function Services() {
                   className="h-full w-full object-cover"
                 />
               </motion.div>
-
-              {/* curtain that lifts away to reveal the image, gold edge trailing */}
-              <motion.div
-                custom={index}
-                variants={curtainVariants}
-                aria-hidden="true"
-                className="absolute inset-0 z-[2] border-b-2 border-gold bg-ink"
-              />
 
               <motion.div
                 variants={scrimVariants}

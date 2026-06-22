@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import FloatingDecorations from './FloatingDecorations'
 
 const NBSP = String.fromCharCode(160)
 const LABEL_TEXT = 'Love Stories'
@@ -139,8 +138,6 @@ function TestimonialCard({ item }) {
 export default function Testimonial() {
   return (
     <section id="testimonials" className="relative overflow-hidden bg-ink py-14 md:py-20">
-      <FloatingDecorations />
-
       <motion.div
         aria-hidden="true"
         animate={{ scale: [1, 1.1, 1] }}

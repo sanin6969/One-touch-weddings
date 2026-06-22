@@ -108,6 +108,17 @@ export default function About() {
         />
 
         <div className="relative z-10 text-center md:max-w-sm lg:max-w-md">
+          {/* mobile-only image ABOVE the text, left-aligned */}
+          <motion.img
+            src="https://cdn.snapshare.ai/origin/digital_gallery/source/FEmsIKyR2ydS8K2/medium/65831186cc4c4812b13978c9a79979b8.webp"
+            alt="Wedding moment"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.3 }}
+            transition={{ duration: 0.7, ease: 'easeOut' }}
+            className="mb-8 mr-auto block h-[200px] w-[160px] rounded-sm border-8 border-white object-cover shadow-lg md:hidden"
+          />
+
           <AnimatedText
             text="About One Touch"
             by="char"
@@ -143,30 +154,18 @@ export default function About() {
           >
             Let&rsquo;s Explore
           </motion.a>
-        </div>
 
-        {/* <div className="mt-8 flex items-center justify-center gap-3 md:hidden">
-          <img
+          {/* mobile-only image BELOW the text, right-aligned */}
+          <motion.img
             src="https://cdn.snapshare.ai/origin/digital_gallery/source/igaVoBxNPwzCtUZ/medium/a0482726c3c311f0b2e80a58a9feac02.webp"
-            alt="Wedding moment"
-            className="h-24 w-[76px] rounded-sm border-4 border-white object-cover shadow-lg"
-          /> 
-          <img
-            src="https://picsum.photos/seed/onetouch-about-1/420/526"
-            alt="Wedding detail"
-            className="h-28 w-[88px] rounded-sm border-4 border-white object-cover shadow-lg"
-          />
-          <img
-            src="https://picsum.photos/seed/onetouch-about-4/420/560"
             alt="Wedding celebration"
-            className="h-28 w-[84px] rounded-sm border-4 border-white object-cover shadow-lg"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.3 }}
+            transition={{ duration: 0.7, ease: 'easeOut', delay: 0.1 }}
+            className="mt-8 ml-auto block h-[200px] w-[160px] rounded-sm border-8 border-white object-cover shadow-lg md:hidden"
           />
-          <img
-            src="https://picsum.photos/seed/onetouch-about-5/340/454"
-            alt="Wedding florals"
-            className="h-24 w-[72px] rounded-sm border-4 border-white object-cover shadow-lg"
-          />
-        </div> */}
+        </div>
 
         <motion.img
           src="https://cdn.snapshare.ai/origin/digital_gallery/source/igaVoBxNPwzCtUZ/medium/a0482726c3c311f0b2e80a58a9feac02.webp"
@@ -180,7 +179,7 @@ export default function About() {
           className="absolute right-0 top-8 hidden h-[220px] w-[180px] rounded-sm border-8 border-white object-cover shadow-lg md:top-10 md:block md:h-[245px] md:w-[200px] lg:top-12 lg:h-[270px] lg:w-[220px]"
         />
         <motion.img
-          src="	https://images.pixieset.com/322971701/06de966a1a207f1c65632891685fe469-large.jpg"
+          src="https://images.pixieset.com/322971701/06de966a1a207f1c65632891685fe469-large.jpg"
           alt="Wedding florals"
           style={{ y: yRight }}
           initial={{ opacity: 0, x: 100, rotate: -3 }}

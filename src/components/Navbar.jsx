@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-
+import logo from '../Content/1twps 4.png'
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
   { label: 'About us', href: '#about' },
@@ -38,15 +38,12 @@ export default function Navbar() {
         className="px-6 md:px-12"
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between py-5">
-          <a href="#home" className="flex items-center gap-2">
-            <span className="h-2 w-2 rotate-45 bg-gold" />
-            <span
-              className={`font-serif text-2xl tracking-[0.3em] transition-colors duration-300 ${
-                scrolled ? 'text-ink' : 'text-white'
-              }`}
-            >
-              TOUCH
-            </span>
+          <a href="#home" className="flex items-center">
+            <img
+              src={logo}
+              alt="One Touch"
+              className="h-10 w-auto object-contain md:h-12"
+            />
           </a>
 
           <nav className="hidden md:block">

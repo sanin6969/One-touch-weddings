@@ -18,6 +18,7 @@ export default {
       fontFamily: {
         serif: ['"Cormorant Garamond"', 'serif'],
         sans: ['Jost', 'sans-serif'],
+        display: ['Cinzel', 'serif'],
       },
     },
   },
